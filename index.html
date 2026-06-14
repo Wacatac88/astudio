@@ -1,0 +1,1828 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A+ Studio — Архитектурное бюро</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --card: #1a1a1a;
+        --gold: #d4af37;
+        --white: #f5f2ec;
+        --grey: #8a8a8a;
+        --line: rgba(212, 175, 55, 0.18);
+        --radius-card: 12px;
+        --radius-hero: 30px;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--white);
+        font-family: "Inter", sans-serif;
+        font-weight: 400;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      section {
+        padding: 120px 8vw;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-size: 0.75rem;
+        color: var(--gold);
+        font-weight: 600;
+        margin-bottom: 18px;
+        display: inline-block;
+      }
+
+      /* ============ SCROLL REVEAL ============ */
+      /* Сложный момент: элементы со классом .reveal скрыты до появления
+     класса .visible, который добавляется через Intersection Observer */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ============ HEADER ============ */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 28px 8vw;
+        transition:
+          background 0.4s ease,
+          padding 0.4s ease,
+          border-color 0.4s ease;
+        border-bottom: 1px solid transparent;
+      }
+      header.scrolled {
+        background: rgba(10, 10, 10, 0.85);
+        backdrop-filter: blur(14px);
+        padding: 18px 8vw;
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        color: var(--white);
+      }
+      .logo span {
+        color: var(--gold);
+      }
+      nav.main-nav {
+        display: flex;
+        gap: 48px;
+      }
+      nav.main-nav a {
+        font-size: 0.85rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-weight: 500;
+        color: var(--white);
+        position: relative;
+        padding-bottom: 6px;
+      }
+      nav.main-nav a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0;
+        height: 1px;
+        background: var(--gold);
+        transition: width 0.35s ease;
+      }
+      nav.main-nav a:hover::after {
+        width: 100%;
+      }
+
+      .btn-gold {
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        padding: 12px 28px;
+        border-radius: 100px;
+        font-size: 0.8rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        font-weight: 600;
+        transition:
+          background 0.35s ease,
+          color 0.35s ease,
+          box-shadow 0.35s ease;
+        cursor: pointer;
+        background: transparent;
+        display: inline-block;
+      }
+      .btn-gold:hover {
+        background: var(--gold);
+        color: #0a0a0a;
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+      }
+
+      /* burger */
+      .burger {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        cursor: pointer;
+        z-index: 1100;
+      }
+      .burger span {
+        width: 26px;
+        height: 2px;
+        background: var(--white);
+        transition: all 0.35s ease;
+      }
+      .burger.active span:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+      }
+      .burger.active span:nth-child(2) {
+        opacity: 0;
+      }
+      .burger.active span:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+      }
+
+      /* ============ HERO ============ */
+      .hero {
+        position: relative;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border-radius: 0 0 var(--radius-hero) var(--radius-hero);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(212, 175, 55, 0.1),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(212, 175, 55, 0.08),
+            transparent 50%
+          ),
+          linear-gradient(160deg, #0a0a0a 0%, #161310 45%, #0a0a0a 100%);
+      }
+      .hero-grid {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image:
+          linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(
+          circle at 50% 50%,
+          rgba(0, 0, 0, 0.9),
+          transparent 70%
+        );
+      }
+      .hero h1 {
+        font-size: clamp(3rem, 9vw, 7.5rem);
+        line-height: 1.05;
+        max-width: 18ch;
+        color: var(--white);
+      }
+      .hero h1 .accent {
+        color: var(--gold);
+        font-style: italic;
+      }
+      /* кинетическая типографика: каждое слово появляется со своей задержкой */
+      .kinetic span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(30px) rotateX(40deg);
+        animation: wordIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      @keyframes wordIn {
+        to {
+          opacity: 1;
+          transform: translateY(0) rotateX(0);
+        }
+      }
+      .hero p {
+        margin-top: 28px;
+        font-size: 1.1rem;
+        color: var(--grey);
+        max-width: 48ch;
+        font-weight: 300;
+      }
+      .hero-cta {
+        margin-top: 48px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .scroll-arrow {
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: bounceArrow 2.2s ease-in-out infinite;
+        color: var(--gold);
+      }
+      @keyframes bounceArrow {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(10px);
+        }
+      }
+
+      /* ============ SECTION HEADERS ============ */
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 24px;
+        margin-bottom: 60px;
+      }
+      .section-head h2 {
+        font-size: clamp(2.2rem, 5vw, 3.6rem);
+        line-height: 1.1;
+      }
+      .section-head h2 .o {
+        color: var(--gold);
+        font-style: italic;
+      }
+
+      /* ============ FILTERS ============ */
+      .filters {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .filter-btn {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--grey);
+        padding: 10px 22px;
+        border-radius: 100px;
+        font-family: "Inter", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .filter-btn:hover {
+        color: var(--white);
+        border-color: var(--gold);
+      }
+      .filter-btn.active {
+        background: var(--gold);
+        color: #0a0a0a;
+        border-color: var(--gold);
+        font-weight: 600;
+      }
+
+      /* ============ PROJECT GRID (Pinterest-style) ============ */
+      .project-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        grid-auto-rows: 120px;
+        gap: 24px;
+      }
+      .project-card {
+        position: relative;
+        border-radius: var(--radius-card);
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--card);
+        cursor: pointer;
+        transition:
+          opacity 0.5s ease,
+          transform 0.5s ease,
+          grid-column 0.4s ease,
+          grid-row 0.4s ease,
+          box-shadow 0.4s ease;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+      .project-card.hidden-card {
+        opacity: 0;
+        transform: scale(0.85);
+        pointer-events: none;
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      /* кастомные размеры — журнальная сетка */
+      .project-card[data-size="big"] {
+        grid-column: span 4;
+        grid-row: span 4;
+      }
+      .project-card[data-size="medium"] {
+        grid-column: span 2;
+        grid-row: span 4;
+      }
+      .project-card[data-size="tall"] {
+        grid-column: span 2;
+        grid-row: span 5;
+      }
+      .project-card[data-size="wide"] {
+        grid-column: span 4;
+        grid-row: span 3;
+      }
+      .project-card[data-size="square"] {
+        grid-column: span 2;
+        grid-row: span 3;
+      }
+
+      .project-card .bg-img {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        transition:
+          transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.5s ease;
+        transform: scale(1.05);
+      }
+      .project-card .bg-pattern {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .project-card:hover .bg-img {
+        transform: scale(1.18);
+      }
+      .project-card .gradient-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(10, 10, 10, 0) 30%,
+          rgba(10, 10, 10, 0.92) 100%
+        );
+        z-index: 1;
+      }
+      .project-card .card-info {
+        position: absolute;
+        left: 24px;
+        bottom: 24px;
+        right: 24px;
+        z-index: 2;
+      }
+      .project-card .card-info .loc {
+        font-size: 0.75rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 6px;
+        display: block;
+      }
+      .project-card .card-info h3 {
+        font-size: 1.4rem;
+        color: var(--white);
+      }
+      /* золотая плашка при наведении */
+      .card-hover-panel {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        background: rgba(212, 175, 55, 0.14);
+        backdrop-filter: blur(2px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .project-card:hover .card-hover-panel {
+        opacity: 1;
+      }
+      .case-btn {
+        background: var(--gold);
+        color: #0a0a0a;
+        border: none;
+        padding: 14px 32px;
+        border-radius: 100px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        transform: translateY(20px);
+        transition: transform 0.4s ease;
+        cursor: pointer;
+      }
+      .project-card:hover .case-btn {
+        transform: translateY(0);
+      }
+
+      /* ============ ABOUT ============ */
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: center;
+      }
+      .about-text p {
+        color: var(--grey);
+        font-size: 1.05rem;
+        line-height: 1.8;
+        margin: 24px 0 48px;
+        max-width: 46ch;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+      }
+      .stat-num {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.2rem, 4vw, 3.2rem);
+        color: var(--gold);
+        font-weight: 700;
+        line-height: 1;
+      }
+      .stat-label {
+        margin-top: 10px;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--grey);
+      }
+      .about-visual {
+        position: relative;
+        height: 560px;
+        border-radius: var(--radius-card);
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .about-visual .parallax-img {
+        position: absolute;
+        top: -15%;
+        left: 0;
+        right: 0;
+        height: 130%;
+        background: linear-gradient(
+          160deg,
+          #2a2620 0%,
+          #4a4338 40%,
+          #14120f 100%
+        );
+        will-change: transform;
+      }
+      .about-visual .parallax-img svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ============ TESTIMONIALS CAROUSEL ============ */
+      .carousel-wrap {
+        position: relative;
+      }
+      .carousel-track {
+        display: flex;
+        gap: 28px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 10px;
+        /* скрыть скроллбар */
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .carousel-track::-webkit-scrollbar {
+        display: none;
+      }
+      .testimonial-card {
+        flex: 0 0 clamp(280px, 70vw, 480px);
+        scroll-snap-align: start;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .testimonial-card .icon-quote {
+        color: var(--gold);
+        width: 28px;
+        height: 28px;
+      }
+      .icon {
+        width: 1em;
+        height: 1em;
+        display: inline-block;
+        vertical-align: middle;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .icon.filled {
+        fill: currentColor;
+        stroke: none;
+      }
+      .testimonial-card p {
+        color: var(--white);
+        font-size: 1.05rem;
+        line-height: 1.7;
+        flex-grow: 1;
+      }
+      .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .testimonial-author .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold), #7a5f1a);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        color: #0a0a0a;
+      }
+      .testimonial-author .name {
+        font-weight: 600;
+      }
+      .testimonial-author .role {
+        font-size: 0.8rem;
+        color: var(--grey);
+      }
+
+      .carousel-controls {
+        display: flex;
+        gap: 16px;
+        margin-top: 40px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .carousel-arrows {
+        display: flex;
+        gap: 12px;
+      }
+      .carousel-arrow {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .carousel-arrow:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .carousel-dots {
+        display: flex;
+        gap: 10px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--line);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .dot.active {
+        background: var(--gold);
+        width: 24px;
+        border-radius: 4px;
+      }
+
+      /* ============ MAP ============ */
+      .map-block {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--card);
+        padding: 60px;
+        position: relative;
+        overflow: hidden;
+        min-height: 420px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .map-svg {
+        width: 100%;
+        max-width: 900px;
+      }
+      .map-point {
+        transform-origin: center;
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      .map-point:nth-child(2) {
+        animation-delay: 0.4s;
+      }
+      .map-point:nth-child(3) {
+        animation-delay: 0.8s;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.4;
+          r: 4;
+        }
+        50% {
+          opacity: 1;
+          r: 7;
+        }
+      }
+      .map-label {
+        font-family: "Inter", sans-serif;
+        font-size: 11px;
+        letter-spacing: 1px;
+        fill: var(--white);
+        text-transform: uppercase;
+      }
+
+      /* ============ FOOTER ============ */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 100px 8vw 40px;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr 1.4fr;
+        gap: 60px;
+        margin-bottom: 80px;
+      }
+      .footer-grid h4 {
+        font-family: "Inter", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 24px;
+        font-weight: 600;
+      }
+      .footer-grid p,
+      .footer-grid a {
+        color: var(--grey);
+        font-size: 0.95rem;
+        line-height: 2;
+        display: block;
+        transition: color 0.3s ease;
+      }
+      .footer-grid a:hover {
+        color: var(--gold);
+      }
+      .footer-logo {
+        font-family: "Playfair Display", serif;
+        font-size: 2rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+      }
+      .footer-logo span {
+        color: var(--gold);
+      }
+      .socials {
+        display: flex;
+        gap: 14px;
+        margin-top: 24px;
+      }
+      .socials a {
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+      .socials a:hover {
+        border-color: var(--gold);
+        background: var(--gold);
+        color: #0a0a0a;
+        transform: translateY(-4px);
+      }
+      .newsletter-form {
+        display: flex;
+        margin-top: 8px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      .newsletter-form input {
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--white);
+        font-family: "Inter", sans-serif;
+        flex-grow: 1;
+        font-size: 0.95rem;
+        padding: 8px 0;
+      }
+      .newsletter-form input::placeholder {
+        color: var(--grey);
+      }
+      .newsletter-form button {
+        background: transparent;
+        border: none;
+        color: var(--gold);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+      .newsletter-form button:hover {
+        transform: translateX(4px);
+      }
+      .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 30px;
+        border-top: 1px solid var(--line);
+        color: var(--grey);
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+      }
+
+      /* ============ RESPONSIVE ============ */
+      @media (max-width: 1024px) {
+        .project-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .project-card[data-size="big"] {
+          grid-column: span 4;
+          grid-row: span 4;
+        }
+        .project-card[data-size="medium"] {
+          grid-column: span 2;
+          grid-row: span 4;
+        }
+        .project-card[data-size="tall"] {
+          grid-column: span 2;
+          grid-row: span 5;
+        }
+        .project-card[data-size="wide"] {
+          grid-column: span 4;
+          grid-row: span 3;
+        }
+        .project-card[data-size="square"] {
+          grid-column: span 2;
+          grid-row: span 3;
+        }
+        .about-grid {
+          grid-template-columns: 1fr;
+          gap: 50px;
+        }
+        .about-visual {
+          height: 380px;
+          order: -1;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 40px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        section {
+          padding: 90px 6vw;
+        }
+        nav.main-nav {
+          position: fixed;
+          top: 0;
+          left: 0;
+          height: 100vh;
+          width: 78%;
+          max-width: 340px;
+          background: #0a0a0a;
+          border-right: 1px solid var(--line);
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 36px;
+          padding: 0 50px;
+          transform: translateX(-100%);
+          transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+          z-index: 1050;
+        }
+        nav.main-nav.open {
+          transform: translateX(0);
+        }
+        nav.main-nav a {
+          font-size: 1.1rem;
+        }
+        .header-cta {
+          display: none;
+        }
+        .burger {
+          display: flex;
+        }
+        .project-grid {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 110px;
+          gap: 16px;
+        }
+        .project-card[data-size="big"] {
+          grid-column: span 2;
+          grid-row: span 3;
+        }
+        .project-card[data-size="medium"] {
+          grid-column: span 2;
+          grid-row: span 2;
+        }
+        .project-card[data-size="tall"] {
+          grid-column: span 2;
+          grid-row: span 3;
+        }
+        .project-card[data-size="wide"] {
+          grid-column: span 2;
+          grid-row: span 2;
+        }
+        .project-card[data-size="square"] {
+          grid-column: span 2;
+          grid-row: span 2;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr;
+          gap: 48px;
+        }
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+
+      /* overlay для бургер-меню */
+      .nav-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+      .nav-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      /* ============ CASE STUDY MODAL ============ */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 10, 10, 0.7);
+        backdrop-filter: blur(6px);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+        padding: 24px;
+      }
+      .modal-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-box {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        max-width: 480px;
+        width: 100%;
+        padding: 48px;
+        position: relative;
+        transform: translateY(24px) scale(0.97);
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .modal-overlay.active .modal-box {
+        transform: translateY(0) scale(1);
+      }
+      .modal-box h3 {
+        font-size: 1.6rem;
+        margin: 8px 0 18px;
+        color: var(--white);
+      }
+      .modal-box p {
+        color: var(--grey);
+        line-height: 1.8;
+        font-size: 0.95rem;
+        margin-bottom: 32px;
+      }
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--grey);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .modal-close:hover {
+        color: var(--gold);
+        border-color: var(--gold);
+      }
+      .modal-ok {
+        border: none;
+        cursor: pointer;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ HEADER ============ -->
+    <header id="header">
+      <div class="logo">A<span>+</span> Studio</div>
+      <nav class="main-nav" id="mainNav">
+        <a href="#projects" class="nav-link">Проекты</a>
+        <a href="#studio" class="nav-link">Студия</a>
+        <a href="#contacts" class="nav-link">Контакты</a>
+      </nav>
+      <a href="#contacts" class="btn-gold header-cta">Связаться</a>
+      <div class="burger" id="burger">
+        <span></span><span></span><span></span>
+      </div>
+    </header>
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <h1 class="kinetic" id="kineticTitle">
+        <span>Архитектура,</span> <span>в</span> <span>которой</span>
+        <span class="accent">хочется</span> <span>жить</span>
+      </h1>
+      <p class="reveal">
+        Мы создаём пространства на стыке света, материала и времени — для тех,
+        кто живёт, работает и думает иначе.
+      </p>
+      <div class="hero-cta reveal">
+        <a href="#projects" class="btn-gold">Смотреть проекты</a>
+        <div class="scroll-arrow">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            style="width: 18px; height: 18px"
+          >
+            <line x1="12" y1="4" x2="12" y2="20" />
+            <polyline points="6 14 12 20 18 14" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects">
+      <div class="section-head reveal">
+        <h2>Избранные <span class="o">работы</span></h2>
+        <div class="filters" id="filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="residential">
+            Жилые интерьеры
+          </button>
+          <button class="filter-btn" data-filter="public">
+            Общественные пространства
+          </button>
+          <button class="filter-btn" data-filter="private">Частные дома</button>
+        </div>
+      </div>
+
+      <div class="project-grid reveal" id="projectGrid">
+        <!-- карточки рендерятся динамически из JS -->
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="studio">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <span class="eyebrow">О студии</span>
+          <h2>Десятилетие в поиске <span class="o">формы</span></h2>
+          <p>
+            A+ Studio — архитектурное бюро полного цикла. Мы проектируем дома,
+            общественные пространства и интерьеры, в которых главное — ощущение,
+            а не квадратные метры. Каждый проект начинается с вопроса «как здесь
+            будет жить свет».
+          </p>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-num">
+                <span class="counter" data-target="10">0</span>+
+              </div>
+              <div class="stat-label">лет практики</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">
+                <span class="counter" data-target="50">0</span>+
+              </div>
+              <div class="stat-label">проектов</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">
+                <span class="counter" data-target="15">0</span>
+              </div>
+              <div class="stat-label">наград</div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual reveal">
+          <div class="parallax-img" id="parallaxImg">
+            <svg
+              viewBox="0 0 600 760"
+              preserveAspectRatio="xMidYMid slice"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="0" y="0" width="600" height="760" fill="none" />
+              <line
+                x1="80"
+                y1="760"
+                x2="80"
+                y2="100"
+                stroke="rgba(212,175,55,.18)"
+                stroke-width="1"
+              />
+              <line
+                x1="300"
+                y1="760"
+                x2="300"
+                y2="40"
+                stroke="rgba(255,255,255,.07)"
+                stroke-width="1"
+              />
+              <line
+                x1="520"
+                y1="760"
+                x2="520"
+                y2="160"
+                stroke="rgba(255,255,255,.07)"
+                stroke-width="1"
+              />
+              <rect
+                x="80"
+                y="100"
+                width="440"
+                height="540"
+                fill="none"
+                stroke="rgba(212,175,55,.15)"
+                stroke-width="1"
+              />
+              <rect
+                x="150"
+                y="280"
+                width="180"
+                height="360"
+                fill="rgba(255,255,255,.04)"
+              />
+              <rect
+                x="370"
+                y="200"
+                width="120"
+                height="440"
+                fill="rgba(212,175,55,.05)"
+              />
+              <line
+                x1="80"
+                y1="420"
+                x2="520"
+                y2="420"
+                stroke="rgba(255,255,255,.05)"
+                stroke-width="1"
+              />
+              <line
+                x1="80"
+                y1="560"
+                x2="520"
+                y2="560"
+                stroke="rgba(255,255,255,.04)"
+                stroke-width="1"
+              />
+              <circle cx="490" cy="170" r="3" fill="#D4AF37" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TESTIMONIALS ============ -->
+    <section id="reviews">
+      <div class="section-head reveal">
+        <h2>Что говорят <span class="o">клиенты</span></h2>
+      </div>
+      <div class="carousel-wrap reveal">
+        <div class="carousel-track" id="carouselTrack">
+          <!-- слайды рендерятся из JS -->
+        </div>
+        <div class="carousel-controls">
+          <div class="carousel-dots" id="carouselDots"></div>
+          <div class="carousel-arrows">
+            <button class="carousel-arrow" id="prevBtn">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+            </button>
+            <button class="carousel-arrow" id="nextBtn">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MAP ============ -->
+    <section id="map">
+      <div class="section-head reveal">
+        <h2>География <span class="o">студии</span></h2>
+      </div>
+      <div class="map-block reveal">
+        <svg
+          class="map-svg"
+          viewBox="0 0 900 360"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect
+            x="1"
+            y="1"
+            width="898"
+            height="358"
+            rx="12"
+            fill="none"
+            stroke="rgba(212,175,55,.25)"
+            stroke-width="1"
+          />
+          <!-- декоративные линии-маршруты -->
+          <path
+            d="M180,260 Q450,80 700,150"
+            stroke="rgba(212,175,55,.25)"
+            stroke-width="1"
+            fill="none"
+            stroke-dasharray="6 6"
+          />
+          <path
+            d="M180,260 Q400,320 700,150"
+            stroke="rgba(212,175,55,.15)"
+            stroke-width="1"
+            fill="none"
+            stroke-dasharray="6 6"
+          />
+
+          <!-- Москва -->
+          <circle class="map-point" cx="180" cy="260" r="5" fill="#D4AF37" />
+          <text class="map-label" x="195" y="265">Москва</text>
+
+          <!-- Берлин -->
+          <circle class="map-point" cx="700" cy="150" r="5" fill="#D4AF37" />
+          <text class="map-label" x="715" y="155">Берлин</text>
+
+          <!-- Дубай -->
+          <circle class="map-point" cx="430" cy="300" r="5" fill="#D4AF37" />
+          <text class="map-label" x="445" y="305">Дубай</text>
+
+          <text
+            x="450"
+            y="40"
+            text-anchor="middle"
+            class="map-label"
+            style="font-size: 13px; letter-spacing: 3px"
+          >
+            ОФИСЫ A+ STUDIO — МОСКВА · БЕРЛИН · ДУБАЙ
+          </text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer id="contacts">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">A<span>+</span> Studio</div>
+          <p>
+            Архитектура, в которой хочется жить.<br />Проектирование, интерьеры,
+            консалтинг.
+          </p>
+          <div class="socials">
+            <a href="#" aria-label="Instagram"
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle
+                  cx="17.5"
+                  cy="6.5"
+                  r="1"
+                  class="filled"
+                  stroke="none"
+                  fill="currentColor"
+                /></svg
+            ></a>
+            <a href="#" aria-label="Behance"
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <rect x="2" y="7" width="9" height="10" rx="1" />
+                <path d="M2 12h7" />
+                <path d="M13 7h6" />
+                <path d="M13 12c3 0 5 1.2 5 3.5S16 19 13 19V7Z" /></svg
+            ></a>
+            <a href="#" aria-label="Pinterest"
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path
+                  d="M9 19c1-3 2-6 2-9a3 3 0 0 1 6 0c0 2.5-1.5 5-4 5"
+                /></svg
+            ></a>
+            <a href="#" aria-label="Telegram"
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <path d="M22 2 11 13" />
+                <path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg
+            ></a>
+          </div>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <a href="mailto:hello@aplusstudio.com">hello@aplusstudio.com</a>
+          <a href="tel:+74950000000">+7 495 000-00-00</a>
+          <p>Москва, ул. Тверская, 12</p>
+        </div>
+        <div>
+          <h4>Навигация</h4>
+          <a href="#projects">Проекты</a>
+          <a href="#studio">Студия</a>
+          <a href="#reviews">Отзывы</a>
+          <a href="#contacts">Контакты</a>
+        </div>
+        <div>
+          <h4>Подписка</h4>
+          <p>Новости студии и новые проекты — не чаще раза в месяц.</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" placeholder="Ваш email" required />
+            <button type="submit" aria-label="Подписаться">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                style="width: 18px; height: 18px"
+              >
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 A+ Studio. Все права защищены.</span>
+        <span>Сделано с любовью к деталям.</span>
+      </div>
+    </footer>
+
+    <!-- ============ CASE STUDY MODAL ============ -->
+    <div class="modal-overlay" id="caseModal">
+      <div class="modal-box">
+        <button class="modal-close" id="modalClose" aria-label="Закрыть">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            style="width: 20px; height: 20px"
+          >
+            <line x1="5" y1="5" x2="19" y2="19" />
+            <line x1="19" y1="5" x2="5" y2="19" />
+          </svg>
+        </button>
+        <span class="eyebrow">Демо-проект</span>
+        <h3 id="modalTitle">Название проекта</h3>
+        <p>
+          Это макет сайта-портфолио для архитектурного бюро. Карточка проекта
+          демонстрирует вид интерфейса — реального кейса и подробного описания
+          за ней нет. В готовом сайте здесь откроется отдельная страница с
+          фотографиями, планами и описанием объекта.
+        </p>
+        <button class="btn-gold modal-ok" id="modalOk">Понятно</button>
+      </div>
+    </div>
+
+    <script>
+      /* ===================================================================
+   ДАННЫЕ ПРОЕКТОВ
+=================================================================== */
+      const projects = [
+        {
+          title: "Дом у озера",
+          category: "private",
+          categoryLabel: "Частный дом",
+          location: "Швейцария",
+          size: "big",
+          gradient:
+            "linear-gradient(135deg, #1e3a4f 0%, #3a5a6e 45%, #0d1f2b 100%)",
+        },
+        {
+          title: "Лофт в центре",
+          category: "residential",
+          categoryLabel: "Жилой интерьер",
+          location: "Москва",
+          size: "medium",
+          gradient:
+            "linear-gradient(135deg, #3a2e1f 0%, #6e5a3a 45%, #1a1410 100%)",
+        },
+        {
+          title: "Библиотека будущего",
+          category: "public",
+          categoryLabel: "Общественное пространство",
+          location: "Токио",
+          size: "tall",
+          gradient:
+            "linear-gradient(135deg, #2a2030 0%, #4a3a5a 45%, #14101a 100%)",
+        },
+        {
+          title: "Вилла с садом",
+          category: "private",
+          categoryLabel: "Частный дом",
+          location: "Италия",
+          size: "wide",
+          gradient:
+            "linear-gradient(135deg, #2f3a23 0%, #5a6e3a 45%, #161f0d 100%)",
+        },
+        {
+          title: "Коворкинг Арт",
+          category: "public",
+          categoryLabel: "Общественное пространство",
+          location: "Берлин",
+          size: "square",
+          gradient:
+            "linear-gradient(135deg, #3a2a1f 0%, #6e4a3a 45%, #1a100d 100%)",
+        },
+        {
+          title: "Минимализм в мегаполисе",
+          category: "residential",
+          categoryLabel: "Жилой интерьер",
+          location: "Нью-Йорк",
+          size: "square",
+          gradient:
+            "linear-gradient(135deg, #2a2a30 0%, #4a4a5a 45%, #131318 100%)",
+        },
+      ];
+
+      const testimonials = [
+        {
+          text: "A+ Studio переосмыслили наш дом так, что свет стал главным материалом. Каждое утро — другое пространство.",
+          name: "Елена Морозова",
+          role: "Владелица дома, Швейцария",
+        },
+        {
+          text: "Профессионализм, вкус и внимание к деталям на каждом этапе. Результат превзошёл визуализации.",
+          name: "Марк Вебер",
+          role: "Девелопер, Берлин",
+        },
+        {
+          text: "Редкий случай, когда архитектор слышит не запрос, а образ жизни. Получили дом, который понимает нас.",
+          name: "Юки Танака",
+          role: "Куратор, Токио",
+        },
+        {
+          text: "От концепции до сдачи объекта — идеальная коммуникация и безупречное качество исполнения.",
+          name: "Артём Соколов",
+          role: "Инвестор, Москва",
+        },
+      ];
+
+      /* ===================================================================
+   РЕНДЕР КАРТОЧЕК ПРОЕКТОВ
+=================================================================== */
+      const projectGrid = document.getElementById("projectGrid");
+
+      projects.forEach((p, i) => {
+        const card = document.createElement("div");
+        card.className = "project-card";
+        card.setAttribute("data-category", p.category);
+        card.setAttribute("data-size", p.size);
+        card.innerHTML = `
+    <div class="bg-img" style="background:${p.gradient}">
+      <svg class="bg-pattern" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0" y1="320" x2="400" y2="320" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        <line x1="60" y1="320" x2="60" y2="60" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+        <line x1="340" y1="320" x2="340" y2="100" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+        <rect x="60" y="60" width="280" height="260" fill="none" stroke="rgba(212,175,55,.18)" stroke-width="1"/>
+        <rect x="120" y="140" width="100" height="180" fill="rgba(255,255,255,.04)"/>
+        <line x1="60" y1="200" x2="340" y2="200" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+        <line x1="200" y1="60" x2="200" y2="320" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="gradient-overlay"></div>
+    <div class="card-info">
+      <span class="loc">${p.location}</span>
+      <h3>${p.title}</h3>
+    </div>
+    <div class="card-hover-panel">
+      <button class="case-btn" data-index="${i}">Смотреть кейс</button>
+    </div>
+  `;
+        projectGrid.appendChild(card);
+      });
+
+      /* ===================================================================
+   ФИЛЬТР ПРОЕКТОВ (data-category + JS, без перезагрузки)
+=================================================================== */
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const cards = document.querySelectorAll(".project-card");
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.getAttribute("data-filter");
+
+          cards.forEach((card) => {
+            const matches =
+              filter === "all" || card.getAttribute("data-category") === filter;
+            if (matches) {
+              // показываем: убираем класс скрытия
+              card.classList.remove("hidden-card");
+            } else {
+              // плавно скрываем карточку
+              card.classList.add("hidden-card");
+            }
+          });
+        });
+      });
+
+      /* ===================================================================
+   3D TILT ЭФФЕКТ ДЛЯ КАРТОЧЕК ПРОЕКТОВ
+   При движении мыши карточка наклоняется в сторону курсора,
+   угол ограничен ±10 градусами.
+=================================================================== */
+      const MAX_TILT = 10; // максимальный угол наклона в градусах
+
+      cards.forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left; // позиция курсора внутри карточки
+          const y = e.clientY - rect.top;
+
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+
+          // нормализуем смещение от центра в диапазон [-1, 1] и умножаем на максимальный угол
+          const rotateY = ((x - centerX) / centerX) * MAX_TILT;
+          const rotateX = -((y - centerY) / centerY) * MAX_TILT;
+
+          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transform =
+            "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)";
+        });
+      });
+
+      /* ===================================================================
+   HEADER: смена фона при скролле
+=================================================================== */
+      const header = document.getElementById("header");
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 40) {
+          header.classList.add("scrolled");
+        } else {
+          header.classList.remove("scrolled");
+        }
+      });
+
+      /* ===================================================================
+   БУРГЕР-МЕНЮ (мобильная версия)
+=================================================================== */
+      const burger = document.getElementById("burger");
+      const mainNav = document.getElementById("mainNav");
+      const navOverlay = document.getElementById("navOverlay");
+
+      function toggleNav() {
+        burger.classList.toggle("active");
+        mainNav.classList.toggle("open");
+        navOverlay.classList.toggle("active");
+      }
+      burger.addEventListener("click", toggleNav);
+      navOverlay.addEventListener("click", toggleNav);
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          if (mainNav.classList.contains("open")) toggleNav();
+        });
+      });
+
+      /* ===================================================================
+   INTERSECTION OBSERVER: анимация появления элементов при скролле
+=================================================================== */
+      const revealEls = document.querySelectorAll(".reveal");
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      /* ===================================================================
+   СЧЁТЧИКИ ЦИФР В БЛОКЕ "О СТУДИИ"
+   Запускаются один раз при попадании блока статистики в зону видимости.
+=================================================================== */
+      const counters = document.querySelectorAll(".counter");
+
+      function animateCounter(el) {
+        const target = parseInt(el.getAttribute("data-target"), 10);
+        const duration = 1600; // мс
+        const startTime = performance.now();
+
+        function update(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const value = Math.floor(progress * target);
+          el.textContent = value;
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            el.textContent = target;
+          }
+        }
+        requestAnimationFrame(update);
+      }
+
+      const counterObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              counters.forEach(animateCounter);
+              counterObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.4 },
+      );
+
+      const statsBlock = document.querySelector(".stats");
+      if (statsBlock) counterObserver.observe(statsBlock);
+
+      /* ===================================================================
+   ПАРАЛЛАКС ИЗОБРАЖЕНИЯ В БЛОКЕ "О СТУДИИ"
+   Смещаем фон медленнее, чем скролл страницы.
+=================================================================== */
+      const parallaxImg = document.getElementById("parallaxImg");
+      const aboutVisual = document.querySelector(".about-visual");
+
+      window.addEventListener("scroll", () => {
+        if (!aboutVisual) return;
+        const rect = aboutVisual.getBoundingClientRect();
+        const viewportH = window.innerHeight;
+
+        // считаем прогресс прохождения блока через вьюпорт
+        const progress = (viewportH - rect.top) / (viewportH + rect.height);
+        const offset = (progress - 0.5) * 120; // амплитуда смещения
+
+        parallaxImg.style.transform = `translateY(${offset}px)`;
+      });
+
+      /* ===================================================================
+   КАРУСЕЛЬ ОТЗЫВОВ
+   Рендер карточек, кнопки влево/вправо, точки-индикаторы,
+   циклическая прокрутка (бесконечный эффект).
+=================================================================== */
+      const carouselTrack = document.getElementById("carouselTrack");
+      const carouselDots = document.getElementById("carouselDots");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      testimonials.forEach((t, i) => {
+        const card = document.createElement("div");
+        card.className = "testimonial-card";
+        card.innerHTML = `
+    <svg class="icon-quote" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M9 7H6a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2v1a2 2 0 0 1-2 2H5v2h1a4 4 0 0 0 4-4V8a1 1 0 0 0-1-1Zm9 0h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2v1a2 2 0 0 1-2 2h-1v2h1a4 4 0 0 0 4-4V8a1 1 0 0 0-1-1Z"/></svg>
+    <p>${t.text}</p>
+    <div class="testimonial-author">
+      <div class="avatar">${t.name.charAt(0)}</div>
+      <div>
+        <div class="name">${t.name}</div>
+        <div class="role">${t.role}</div>
+      </div>
+    </div>
+  `;
+        carouselTrack.appendChild(card);
+
+        const dot = document.createElement("div");
+        dot.className = "dot" + (i === 0 ? " active" : "");
+        dot.addEventListener("click", () => scrollToSlide(i));
+        carouselDots.appendChild(dot);
+      });
+
+      let currentSlide = 0;
+      const totalSlides = testimonials.length;
+      const dots = document.querySelectorAll(".dot");
+
+      function getSlideWidth() {
+        const card = carouselTrack.querySelector(".testimonial-card");
+        return card.offsetWidth + 28; // ширина карточки + gap
+      }
+
+      function updateDots() {
+        dots.forEach((d, i) =>
+          d.classList.toggle("active", i === currentSlide),
+        );
+      }
+
+      function scrollToSlide(index) {
+        // циклический переход: если выходим за пределы — переносим на другой конец
+        if (index < 0) index = totalSlides - 1;
+        if (index >= totalSlides) index = 0;
+
+        currentSlide = index;
+        carouselTrack.scrollTo({
+          left: getSlideWidth() * currentSlide,
+          behavior: "smooth",
+        });
+        updateDots();
+      }
+
+      prevBtn.addEventListener("click", () => scrollToSlide(currentSlide - 1));
+      nextBtn.addEventListener("click", () => scrollToSlide(currentSlide + 1));
+
+      // синхронизация точек при ручном свайпе/скролле
+      let scrollTimeout;
+      carouselTrack.addEventListener("scroll", () => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          const index = Math.round(carouselTrack.scrollLeft / getSlideWidth());
+          currentSlide = Math.max(0, Math.min(index, totalSlides - 1));
+          updateDots();
+        }, 100);
+      });
+
+      /* ===================================================================
+   ФОРМА ПОДПИСКИ — простая обратная связь без перезагрузки
+=================================================================== */
+      const newsletterForm = document.getElementById("newsletterForm");
+      newsletterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = newsletterForm.querySelector("input");
+        const btn = newsletterForm.querySelector("button");
+        if (input.value) {
+          btn.innerHTML =
+            '<svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px;"><polyline points="20 6 9 17 4 12"/></svg>';
+          input.value = "";
+          setTimeout(() => {
+            btn.innerHTML =
+              '<svg class="icon" viewBox="0 0 24 24" style="width:18px;height:18px;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+          }, 2000);
+        }
+      });
+
+      /* ===================================================================
+   МОДАЛЬНОЕ ОКНО "СМОТРЕТЬ КЕЙС"
+   Показывает, что сайт является макетом для портфолио — у проектов
+   нет реальных подробных страниц.
+=================================================================== */
+      const caseModal = document.getElementById("caseModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalClose = document.getElementById("modalClose");
+      const modalOk = document.getElementById("modalOk");
+
+      function openCaseModal(index) {
+        const project = projects[index];
+        modalTitle.textContent = project ? project.title : "Проект";
+        caseModal.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeCaseModal() {
+        caseModal.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      document.querySelectorAll(".case-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openCaseModal(parseInt(btn.getAttribute("data-index"), 10));
+        });
+      });
+
+      modalClose.addEventListener("click", closeCaseModal);
+      modalOk.addEventListener("click", closeCaseModal);
+      caseModal.addEventListener("click", (e) => {
+        if (e.target === caseModal) closeCaseModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && caseModal.classList.contains("active"))
+          closeCaseModal();
+      });
+    </script>
+  </body>
+</html>
